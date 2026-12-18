@@ -3,7 +3,7 @@ library(tidyr)
 library(ggplot2)
 library(ggh4x)
 library(scales)
-
+library(ggtext)
 
 source(here::here("scripts", "utils", "plot_functions.R"))
 
@@ -409,6 +409,45 @@ plot_vaccine_metric_both_bacteria(data1 = results_to_plot_Saureus,
 ggsave(here::here("figures","prop_combined.png"), width = 14, height = 5)
 # ggsave(here::here("figures","prop_combined_nequal1.png"), width = 14, height = 5)
 
+plot_vaccine_metric_both_bacteria(data1 = results_to_plot_Saureus,
+                                  data2 = results_to_plot_Ecoli,
+                                  metric_name_to_plot = c("prc_red_inccumI","prc_red_inccumI_non_vaccinated","prc_red_inccumI_vaccinated"),
+                                  vaccine_effects_to_plot = c(0.6,0.9),
+                                  y_label = "Relative change due to vaccination (%)",
+                                  chosen_shapes = shapes,
+                                  chosen_palette = c(
+                                    
+                                    "0.6 - *S. aureus*" = palette_orange_dark[2],
+                                    "0.9 - *S. aureus*" = palette_orange_dark[4],
+                                    
+                                    "0.6 - *E. coli*" = palette_pink_purple[3],
+                                    "0.9 - *E. coli*" = palette_pink_purple[5]
+                                  ),
+                                  hrefs = c(),
+                                  vrefs = c(70),
+                                  logscale = F) + theme(legend.text = element_markdown())
+ggsave(here::here("figures","inccum_inf_combined_all_pop.png"), width = 12, height = 7)
+
+
+plot_vaccine_metric_both_bacteria(data1 = results_to_plot_Saureus,
+                                  data2 = results_to_plot_Ecoli,
+                                  metric_name_to_plot = c("prc_red_prop_prevCr","prc_red_prop_prevCr_non_vaccinated","prc_red_prop_prevCr_vaccinated"),
+                                  vaccine_effects_to_plot = c(0.6,0.9),
+                                  y_label = "Relative change due to vaccination (%)",
+                                  chosen_shapes = shapes,
+                                  chosen_palette = c(
+                                    
+                                    "0.6 - *S. aureus*" = palette_orange_dark[2],
+                                    "0.9 - *S. aureus*" = palette_orange_dark[4],
+                                    
+                                    "0.6 - *E. coli*" = palette_pink_purple[3],
+                                    "0.9 - *E. coli*" = palette_pink_purple[5]
+                                  ),
+                                  hrefs = c(),
+                                  vrefs = c(70),
+                                  logscale = F) + theme(legend.text = element_markdown())
+ggsave(here::here("figures","prop_combined_all_pop.png"), width = 12, height = 7)
+
 
 #### Plot combined antibiotic impact ####
 
@@ -438,41 +477,41 @@ ggsave(paste0("figures/figure7.png"), width = 12, height = 7)
 folder_name = "supplementary"
 
 # For treatment competition model 
-# load(here::here("files", "S_aureus", "results_to_plot_Csr_Crs_nequal500.RData"))
-# results_to_plot_Saureus_sup <- results_to_plot
-# 
-# load(here::here("files", "E_coli", "results_to_plot_Csr_Crs_nequal500_red.RData"))
-# results_to_plot_Ecoli_sup <- results_to_plot
-# 
-# load(here::here("files", "S_aureus", "results_to_plot_antibiotic_Csr_Crs_nequal500.RData"))
-# results_to_plot_antibiotic_Saureus_sup <- results_to_plot_antibiotic
-# 
-# load(here::here("files", "E_coli", "results_to_plot_antibiotic_Csr_Crs_nequal500_red.RData"))
-# results_to_plot_antibiotic_Ecoli_sup <- results_to_plot_antibiotic
-# 
-# chosen_model_name = "Model with treatment competition"
-# with_ribbons_choice_S_aureus = TRUE
-# with_ribbons_choice_E_coli = TRUE
-# file_prefix = "treatment_"
-
-# For growth competition model
-load(here::here("files", "S_aureus", "results_to_plot_Csr_Crs_nequal1_5.RData"))
+load(here::here("files", "S_aureus", "results_to_plot_Csr_Crs_nequal500.RData"))
 results_to_plot_Saureus_sup <- results_to_plot
 
-load(here::here("files", "E_coli", "results_to_plot_Csr_Crs_nequal500_red_5.RData"))
+load(here::here("files", "E_coli", "results_to_plot_Csr_Crs_nequal500_red.RData"))
 results_to_plot_Ecoli_sup <- results_to_plot
 
-load(here::here("files", "S_aureus", "results_to_plot_antibiotic_Csr_Crs_nequal1_5.RData"))
+load(here::here("files", "S_aureus", "results_to_plot_antibiotic_Csr_Crs_nequal500.RData"))
 results_to_plot_antibiotic_Saureus_sup <- results_to_plot_antibiotic
 
-load(here::here("files", "E_coli", "results_to_plot_antibiotic_Csr_Crs_nequal500_red_5.RData"))
+load(here::here("files", "E_coli", "results_to_plot_antibiotic_Csr_Crs_nequal500_red.RData"))
 results_to_plot_antibiotic_Ecoli_sup <- results_to_plot_antibiotic
 
-
-chosen_model_name = "Model with growth competition"
-with_ribbons_choice_S_aureus = FALSE
+chosen_model_name = "Model with treatment competition"
+with_ribbons_choice_S_aureus = TRUE
 with_ribbons_choice_E_coli = TRUE
-file_prefix = "growth_"
+file_prefix = "treatment_"
+
+# For growth competition model
+# load(here::here("files", "S_aureus", "results_to_plot_Csr_Crs_nequal1_5.RData"))
+# results_to_plot_Saureus_sup <- results_to_plot
+# 
+# load(here::here("files", "E_coli", "results_to_plot_Csr_Crs_nequal500_red_5.RData"))
+# results_to_plot_Ecoli_sup <- results_to_plot
+# 
+# load(here::here("files", "S_aureus", "results_to_plot_antibiotic_Csr_Crs_nequal1_5.RData"))
+# results_to_plot_antibiotic_Saureus_sup <- results_to_plot_antibiotic
+# 
+# load(here::here("files", "E_coli", "results_to_plot_antibiotic_Csr_Crs_nequal500_red_5.RData"))
+# results_to_plot_antibiotic_Ecoli_sup <- results_to_plot_antibiotic
+# 
+# 
+# chosen_model_name = "Model with growth competition"
+# with_ribbons_choice_S_aureus = FALSE
+# with_ribbons_choice_E_coli = TRUE
+# file_prefix = "growth_"
 
 
 chosen_palette = colors_and_shapes[["S_aureus"]]$palette

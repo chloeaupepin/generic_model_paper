@@ -380,6 +380,14 @@ plot_vaccine_metric_both_bacteria <- function(data1,
                                               vrefs,
                                               logscale = F){
   
+  if(length(vaccine_effects_to_plot)==3){
+    shapes_for_plot = c(chosen_shapes[1],chosen_shapes[1],chosen_shapes[1],chosen_shapes[2],chosen_shapes[2], chosen_shapes[2])
+  } else if(length(vaccine_effects_to_plot)==2){
+    shapes_for_plot = c(chosen_shapes[1],chosen_shapes[1],chosen_shapes[2],chosen_shapes[2])
+  }else if(length(vaccine_effects_to_plot)==1){
+    shapes_for_plot = c(chosen_shapes[1],chosen_shapes[2])
+  }
+  
   data <- data1 %>%
     mutate(bacteria = "1") %>%
     bind_rows(data2 %>% mutate(bacteria = "2"))
@@ -397,12 +405,12 @@ plot_vaccine_metric_both_bacteria <- function(data1,
         bacteria == "2" & varying_param == 0.9 ~ 6
       ),
       labels = c(
-        "0.3 - Bacteria 1",
-        "0.6 - Bacteria 1",
-        "0.9 - Bacteria 1",
-        "0.3 - Bacteria 2",
-        "0.6 - Bacteria 2",
-        "0.9 - Bacteria 2"
+        "0.3 - *S. aureus*",
+        "0.6 - *S. aureus*",
+        "0.9 - *S. aureus*",
+        "0.3 - *E. coli*",
+        "0.6 - *E. coli*",
+        "0.9 - *E. coli*"
       )
     )) %>%
     filter(varying_param %in% vaccine_effects_to_plot) %>%
@@ -423,7 +431,7 @@ plot_vaccine_metric_both_bacteria <- function(data1,
     scale_x_continuous(breaks = c(10, 30, 50, 70, 90))+
     scale_color_manual(values = chosen_palette)+
     scale_fill_manual(values = chosen_palette)+
-    scale_shape_manual(values = c(chosen_shapes[1],chosen_shapes[1],chosen_shapes[1],chosen_shapes[2],chosen_shapes[2], chosen_shapes[2]))+
+    scale_shape_manual(values = shapes_for_plot)+
     labs(x = "Vaccine coverage (%)",
          y = y_label,
          color = "Vaccine efficacy",
@@ -432,12 +440,18 @@ plot_vaccine_metric_both_bacteria <- function(data1,
     theme(legend.position = "bottom")+
     {if (!is.null(ylim_values)) ylim(ylim_values[1], ylim_values[2]) else NULL}
   
-  p <- p + 
-    guides(fill = guide_legend(nrow = 2, 
+  if(length(vaccine_effects_to_plot)==3){
+    levels_for_legend = levels(p$data$color_group)
+  } else if(length(vaccine_effects_to_plot)==2){
+    levels_for_legend = c("0.6 - *S. aureus*", "0.9 - *S. aureus*" ,"0.6 - *E. coli*", "0.9 - *E. coli*")
+  }
+  
+  p <- p +
+    guides(fill = guide_legend(nrow = 2,
                                byrow = TRUE,
-                               override.aes = list(shape = ifelse(grepl("Bacteria 1", levels(p$data$color_group)), 21, 23))), 
-           color = guide_legend(nrow = 2, 
-                                byrow = TRUE), 
+                               override.aes = list(shape = ifelse(grepl("S. aureus", levels_for_legend), 21, 23))),
+           color = guide_legend(nrow = 2,
+                                byrow = TRUE),
            shape = "none")
   
   return(p)

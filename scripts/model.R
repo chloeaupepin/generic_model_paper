@@ -324,6 +324,7 @@ SCISsrV.model_4 <- function(t, pop, param) {
     
     # Bystander antibiotic exposure on infected individuals
     lambdaA_I = (1-prob_specific_exposure) * prob_bystander_exposure * 1/time_until_decolo_by_bystander_ATB
+    lambdaA_I_r = (1-prob_specific_exposure_r) * prob_bystander_exposure * 1/time_until_decolo_by_bystander_ATB
     
     # Specific antibiotic exposure when infected
     if(!("gammaA_s" %in% names(param))){
@@ -336,6 +337,7 @@ SCISsrV.model_4 <- function(t, pop, param) {
     # Recovery rates (when antibiotics aren't taken)
     etas = (1-prob_specific_exposure) *(1-prob_bystander_exposure)* 1/time_until_recovery_without_ATB_s
     etar = (1-prob_specific_exposure_r) * 1/time_until_recovery_without_ATB_r
+    etars = (1-prob_specific_exposure_r)*(1-prob_bystander_exposure) * 1/time_until_recovery_without_ATB_r
     
     # Sigma 2 
     sigmaC2 = lambdaA
@@ -346,22 +348,22 @@ SCISsrV.model_4 <- function(t, pop, param) {
     dCsnv <- Bs*Snv - 1/dps*Csnv - lambdaA*Csnv  -as*Csnv + etas*Isnv - sigmaC1*Csnv*Br
     dCsrnv <- sigmaC1*Csnv*Br - 1/dps*Csrnv - as*Csrnv - sigmaC2*Csrnv + etas*Isrnv
     dCrnv <- Br*Snv - 1/dpr*Crnv +  sigmaC2*Csrnv - ar*Crnv + etar*Irnv + sigmaC2*Crsnv - sigmaC1*Crnv*Bs
-    dCrsnv <- sigmaC1*Crnv*Bs - 1/dpr*Crsnv - ar*Crsnv - sigmaC2*Crsnv + etar*Irsnv
+    dCrsnv <- sigmaC1*Crnv*Bs - 1/dpr*Crsnv - ar*Crsnv - sigmaC2*Crsnv + etars*Irsnv
     dIsnv <- as*Csnv - etas*Isnv - lambdaA_I*Isnv - gammaA_s*Isnv - sigmaI1*Isnv*Br
     dIsrnv <- as*Csrnv - etas*Isrnv  - sigmaI2*Isrnv + sigmaI1*Isnv*Br
-    dIrnv <- ar*Crnv - etar*Irnv -gammaA_r*Irnv + sigmaI2*Isrnv - sigmaI1r*Irnv*Bs + lambdaA_I*Irsnv 
-    dIrsnv <- ar*Crsnv - etar*Irsnv -gammaA_r*Irsnv + sigmaI1r*Irnv*Bs - lambdaA_I*Irsnv 
+    dIrnv <- ar*Crnv - etar*Irnv -gammaA_r*Irnv + sigmaI2*Isrnv - sigmaI1r*Irnv*Bs + lambdaA_I_r*Irsnv 
+    dIrsnv <- ar*Crsnv - etars*Irsnv -gammaA_r*Irsnv + sigmaI1r*Irnv*Bs - lambdaA_I_r*Irsnv 
     
     # Equations of vaccinated compartments
     dSv <- - Bsv*Sv - Brv*Sv + 1/dps*1/(1-vfds)*(Csv+Csrv)+1/dpr*1/(1-vfdr)*(Crv+Crsv) + lambdaA*Csv + gammaA_r*(Irv+Irsv) + lambdaA_I*Isv + gammaA_s*Isv
     dCsv <- Bsv*Sv - 1/dps*1/(1-vfds)*Csv - lambdaA*Csv - as*(1-vfis)*Csv + etas*1/(1-vfrs)*Isv - sigmaC1*Csv*Brv
     dCsrv <- sigmaC1*Csv*Brv - 1/dps*1/(1-vfds)*Csrv - as*(1-vfis)*Csrv - sigmaC2*Csrv + etas*1/(1-vfrs)*Isrv
     dCrv <- Brv*Sv  - 1/dpr*1/(1-vfdr)*Crv- ar*(1-vfir)*Crv + etar*1/(1-vfrr)*Irv + sigmaC2*(Csrv+Crsv) - sigmaC1*Crv*Bsv 
-    dCrsv <- sigmaC1*Crv*Bsv - 1/dpr*1/(1-vfdr)*Crsv - ar*(1-vfir)*Crsv - sigmaC2*Crsv + etar*1/(1-vfrr)*Irsv
+    dCrsv <- sigmaC1*Crv*Bsv - 1/dpr*1/(1-vfdr)*Crsv - ar*(1-vfir)*Crsv - sigmaC2*Crsv + etars*1/(1-vfrr)*Irsv
     dIsv <- as*(1-vfis)*Csv - etas*1/(1-vfrs)*Isv   - lambdaA_I*Isv - gammaA_s*Isv - sigmaI1*Isv*Brv
     dIsrv <- as*(1-vfis)*Csrv - etas*1/(1-vfrs)*Isrv  - sigmaI2*Isrv + sigmaI1*Isv*Brv
-    dIrv <- ar*(1-vfir)*Crv - etar*1/(1-vfrr)*Irv - gammaA_r*Irv + sigmaI2*Isrv - sigmaI1r*Irv*Bsv + lambdaA_I*Irsv 
-    dIrsv <- ar*(1-vfir)*Crsv - etar*1/(1-vfrr)*Irsv -gammaA_r*Irsv + sigmaI1r*Irv*Bsv - lambdaA_I*Irsv 
+    dIrv <- ar*(1-vfir)*Crv - etar*1/(1-vfrr)*Irv - gammaA_r*Irv + sigmaI2*Isrv - sigmaI1r*Irv*Bsv + lambdaA_I_r*Irsv 
+    dIrsv <- ar*(1-vfir)*Crsv - etars*1/(1-vfrr)*Irsv -gammaA_r*Irsv + sigmaI1r*Irv*Bsv - lambdaA_I_r*Irsv 
     
     
     ## Cumulative incidence counters
@@ -416,6 +418,7 @@ SCISsrV.model_5 <- function(t, pop, param) {
     
     # Bystander antibiotic exposure on infected individuals
     lambdaA_I = (1-prob_specific_exposure) * prob_bystander_exposure * 1/time_until_decolo_by_bystander_ATB
+    lambdaA_I_r = (1-prob_specific_exposure_r) * prob_bystander_exposure * 1/time_until_decolo_by_bystander_ATB
     
     # Specific antibiotic exposure when infected
     if(!("gammaA_s" %in% names(param))){
@@ -428,6 +431,7 @@ SCISsrV.model_5 <- function(t, pop, param) {
     # Recovery rates (when antibiotics aren't taken)
     etas = (1-prob_specific_exposure) *(1-prob_bystander_exposure)* 1/time_until_recovery_without_ATB_s
     etar = (1-prob_specific_exposure_r) * 1/time_until_recovery_without_ATB_r
+    etars = (1-prob_specific_exposure_r)*(1-prob_bystander_exposure) * 1/time_until_recovery_without_ATB_r
     
     # Sigma 2 
     sigmaC2 = lambdaA
@@ -438,22 +442,22 @@ SCISsrV.model_5 <- function(t, pop, param) {
     dCsnv <- Bs*Snv - 1/dps*Csnv - lambdaA*Csnv  -as*Csnv + etas*Isnv - sigmaC1*Csnv*Br + b0*Csrnv
     dCsrnv <- sigmaC1*Csnv*Br - 1/dps*Csrnv - as*Csrnv - sigmaC2*Csrnv + etas*Isrnv - b0*Csrnv + b*Crsnv
     dCrnv <- Br*Snv - 1/dpr*Crnv +  sigmaC2*Csrnv - ar*Crnv + etar*Irnv + sigmaC2*Crsnv - sigmaC1*Crnv*Bs 
-    dCrsnv <- sigmaC1*Crnv*Bs - 1/dpr*Crsnv - ar*Crsnv - sigmaC2*Crsnv + etar*Irsnv - b*Crsnv
+    dCrsnv <- sigmaC1*Crnv*Bs - 1/dpr*Crsnv - ar*Crsnv - sigmaC2*Crsnv + etars*Irsnv - b*Crsnv
     dIsnv <- as*Csnv - etas*Isnv - lambdaA_I*Isnv - gammaA_s*Isnv - sigmaI1*Isnv*Br + b0*Isrnv
     dIsrnv <- as*Csrnv - etas*Isrnv  - sigmaI2*Isrnv + sigmaI1*Isnv*Br - b0*Isrnv + b*Irsnv
-    dIrnv <- ar*Crnv - etar*Irnv -gammaA_r*Irnv + sigmaI2*Isrnv - sigmaI1r*Irnv*Bs + lambdaA_I*Irsnv 
-    dIrsnv <- ar*Crsnv - etar*Irsnv -gammaA_r*Irsnv + sigmaI1r*Irnv*Bs - lambdaA_I*Irsnv - b*Irsnv
+    dIrnv <- ar*Crnv - etar*Irnv -gammaA_r*Irnv + sigmaI2*Isrnv - sigmaI1r*Irnv*Bs + lambdaA_I_r*Irsnv 
+    dIrsnv <- ar*Crsnv - etars*Irsnv -gammaA_r*Irsnv + sigmaI1r*Irnv*Bs - lambdaA_I_r*Irsnv - b*Irsnv
     
     # Equations of vaccinated compartments
     dSv <- - Bsv*Sv - Brv*Sv + 1/dps*1/(1-vfds)*(Csv+Csrv)+1/dpr*1/(1-vfdr)*(Crv+Crsv) + lambdaA*Csv + gammaA_r*(Irv+Irsv) + lambdaA_I*Isv + gammaA_s*Isv
     dCsv <- Bsv*Sv - 1/dps*1/(1-vfds)*Csv - lambdaA*Csv - as*(1-vfis)*Csv + etas*1/(1-vfrs)*Isv - sigmaC1*Csv*Brv + b0*Csrv
     dCsrv <- sigmaC1*Csv*Brv - 1/dps*1/(1-vfds)*Csrv - as*(1-vfis)*Csrv - sigmaC2*Csrv + etas*1/(1-vfrs)*Isrv - b0*Csrv + b*Crsv
     dCrv <- Brv*Sv  - 1/dpr*1/(1-vfdr)*Crv- ar*(1-vfir)*Crv + etar*1/(1-vfrr)*Irv + sigmaC2*(Csrv+Crsv) - sigmaC1*Crv*Bsv 
-    dCrsv <- sigmaC1*Crv*Bsv - 1/dpr*1/(1-vfdr)*Crsv - ar*(1-vfir)*Crsv - sigmaC2*Crsv + etar*1/(1-vfrr)*Irsv - b*Crsv
+    dCrsv <- sigmaC1*Crv*Bsv - 1/dpr*1/(1-vfdr)*Crsv - ar*(1-vfir)*Crsv - sigmaC2*Crsv + etars*1/(1-vfrr)*Irsv - b*Crsv
     dIsv <- as*(1-vfis)*Csv - etas*1/(1-vfrs)*Isv   - lambdaA_I*Isv - gammaA_s*Isv - sigmaI1*Isv*Brv + b0*Isrv
     dIsrv <- as*(1-vfis)*Csrv - etas*1/(1-vfrs)*Isrv  - sigmaI2*Isrv + sigmaI1*Isv*Brv - b0*Isrv + b*Irsv
-    dIrv <- ar*(1-vfir)*Crv - etar*1/(1-vfrr)*Irv - gammaA_r*Irv + sigmaI2*Isrv - sigmaI1r*Irv*Bsv + lambdaA_I*Irsv 
-    dIrsv <- ar*(1-vfir)*Crsv - etar*1/(1-vfrr)*Irsv -gammaA_r*Irsv + sigmaI1r*Irv*Bsv - lambdaA_I*Irsv - b*Irsv
+    dIrv <- ar*(1-vfir)*Crv - etar*1/(1-vfrr)*Irv - gammaA_r*Irv + sigmaI2*Isrv - sigmaI1r*Irv*Bsv + lambdaA_I_r*Irsv 
+    dIrsv <- ar*(1-vfir)*Crsv - etars*1/(1-vfrr)*Irsv -gammaA_r*Irsv + sigmaI1r*Irv*Bsv - lambdaA_I_r*Irsv - b*Irsv
     
     
     ## Cumulative incidence counters

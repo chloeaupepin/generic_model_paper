@@ -14,7 +14,7 @@ set.seed(123)  # global seed for reproducibility
 
 #### Define settings ####
 ## Choose model
-model_name =   "growth_competition" #  "treatment_competition" #
+model_name =  "treatment_competition" #  "growth_competition" #  
 
 ## Population size
 population_size = 100000
@@ -22,10 +22,10 @@ population_size = 100000
 ## Choose bacteria 
 # Comment or uncomment 4 line codes below and rerun everything for each bacteria 
 # S_aureus
-bacteria = "S_aureus"
-folder_name = "S_aureus"
-file_name  = "S_aureus_params_eu_with_J01CR.csv"
-transmission_by_infected = FALSE
+# bacteria = "S_aureus"
+# folder_name = "S_aureus"
+# file_name  = "S_aureus_params_eu_with_J01CR.csv"
+# transmission_by_infected = FALSE
 
 # E_coli
 bacteria = "E_coli"
